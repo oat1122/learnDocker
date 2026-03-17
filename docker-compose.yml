@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # กล่องใบที่ 1: แอป Flask ของเรา
+  web:
+    build: .
+    ports:
+      - "${FLASK_PORT}:5000"
+    environment:
+      # ตั้งค่าตัวแปรให้ Flask รู้ว่าจะต่อ Database ที่ไหน
+      - DATABASE_URL=${DATABASE_URL}
+    depends_on:
+      - db # สั่งให้รอรันกล่อง db ให้เสร็จก่อน ค่อยรันกล่อง web
+
+  # กล่องใบที่ 2: ฐานข้อมูล PostgreSQL
+  db:
+    image: postgres:15-alpine # โหลด Image ของ Postgres มาใช้เลย ไม่ต้องเขียน Dockerfile เอง
+    environment:
+      # ตั้งค่า User, Password และชื่อ Database เริ่มต้น
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      # สร้างพื้นที่เก็บข้อมูลถาวร ข้อมูลจะได้ไม่หายตอนปิดกล่อง
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
